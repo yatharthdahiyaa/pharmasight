@@ -1,0 +1,389 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .font-brand {
+    font-family: 'Outfit', sans-serif;
+  }
+}
+
+@layer base {
+  :root {
+    /* Mankind Pharma Exact Color Palette - Monochrome Teal Update */
+    --background: 0 0% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Primary Deep Teal #006666 */
+    --primary: 180 100% 20%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Replaced Red Accent with Darkest Teal #004c4c */
+    --accent-red: 180 100% 15%;
+    --accent-red-foreground: 0 0% 100%;
+
+    --secondary: 180 30% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 180 30% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 180 60% 94%;
+    --accent-foreground: 180 100% 18%;
+
+    --destructive: 180 100% 15%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 180 20% 91%;
+    --input: 180 20% 91%;
+    --ring: 180 100% 20%;
+
+    --radius: 0.75rem;
+
+    --success: 180 100% 25%;
+    --warning: 180 60% 70%;
+    --info: 180 100% 40%;
+
+    /* Mankind specific colors for direct use - Monochrome Teal Palette */
+    --mankind-teal: #006666;
+    --mankind-teal-dark: #004c4c;
+    --mankind-teal-light: #008080;
+    --mankind-teal-lighter: #66b2b2;
+    --mankind-teal-lightest: #b2d8d8;
+
+    /* Replaced Red with Darkest Teal */
+    --mankind-red: #004c4c;
+    --mankind-red-dark: #003333;
+  }
+
+  .dark {
+    --background: 180 30% 5%;
+    --foreground: 180 20% 98%;
+
+    --card: 180 30% 8%;
+    --card-foreground: 180 20% 98%;
+
+    --popover: 180 30% 8%;
+    --popover-foreground: 180 20% 98%;
+
+    --primary: 180 50% 50%;
+    --primary-foreground: 180 30% 5%;
+
+    --accent-red: 180 40% 60%;
+    --accent-red-foreground: 0 0% 100%;
+
+    --secondary: 180 30% 15%;
+    --secondary-foreground: 180 20% 98%;
+
+    --muted: 180 30% 15%;
+    --muted-foreground: 180 10% 65%;
+
+    --accent: 180 30% 15%;
+    --accent-foreground: 180 50% 70%;
+
+    --destructive: 180 40% 50%;
+    --destructive-foreground: 180 20% 98%;
+
+    --border: 180 30% 20%;
+    --input: 180 30% 20%;
+    --ring: 180 50% 50%;
+
+    --success: 180 50% 50%;
+    --warning: 180 60% 70%;
+    --info: 180 80% 60%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+
+  /* Mankind Pharma Button Styles */
+  .btn-primary {
+    @apply px-7 py-3.5 rounded-xl font-semibold transition-all duration-300;
+    background-color: var(--mankind-teal);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--mankind-teal-dark);
+    @apply shadow-lg shadow-[#006666]/30 -translate-y-0.5;
+  }
+
+  .btn-accent {
+    background-color: var(--mankind-teal-light);
+    color: white;
+    @apply px-7 py-3.5 rounded-xl font-semibold transition-all duration-300;
+  }
+
+  .btn-accent:hover {
+    background-color: var(--mankind-teal);
+    @apply shadow-lg -translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground px-7 py-3.5 rounded-xl font-semibold transition-all duration-300 border border-border;
+    @apply hover:bg-secondary/80 hover:border-[#006666]/30;
+  }
+
+  .btn-outline {
+    @apply bg-transparent border-2 px-7 py-3.5 rounded-xl font-semibold transition-all duration-300;
+    border-color: var(--mankind-teal);
+    color: var(--mankind-teal);
+  }
+
+  .btn-outline:hover {
+    background-color: var(--mankind-teal);
+    color: white;
+  }
+
+  /* Card Hover Effects */
+  .card-hover {
+    @apply transition-all duration-400 ease-out;
+    @apply hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1.5;
+  }
+
+  .card-hover-glow {
+    @apply transition-all duration-400 ease-out;
+    @apply hover:shadow-2xl hover:-translate-y-2;
+    --tw-shadow-color: rgba(0, 102, 102, 0.15);
+  }
+
+  /* Mankind Pharma Gradients - Monochrome Teal */
+  .gradient-primary {
+    background: linear-gradient(135deg, #006666 0%, #008080 100%);
+  }
+
+  .gradient-hero {
+    background: linear-gradient(135deg, #004d4d 0%, #006666 40%, #008080 100%);
+  }
+
+  .gradient-hero-dark {
+    background: linear-gradient(135deg, #003333 0%, #004d4d 100%);
+  }
+
+  .gradient-accent {
+    background: linear-gradient(135deg, #008080 0%, #66b2b2 100%);
+  }
+
+  .gradient-mixed {
+    background: linear-gradient(135deg, #006666 0%, #008080 50%, #66b2b2 100%);
+  }
+
+  /* Feature Card Styles */
+  .feature-card {
+    @apply relative p-6 bg-card rounded-2xl border shadow-sm overflow-hidden transition-all duration-400;
+    @apply hover:shadow-xl hover:-translate-y-2;
+  }
+
+  .feature-card::after {
+    content: '';
+    @apply absolute bottom-0 left-0 right-0 h-1 opacity-0 transition-all duration-300;
+    background-color: var(--mankind-teal);
+  }
+
+  .feature-card:hover::after {
+    @apply opacity-100;
+  }
+
+  /* Glass Effect */
+  .glass {
+    @apply backdrop-blur-xl;
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .glass {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* Capsule Logo */
+  .capsule-logo {
+    @apply flex rounded-xl overflow-hidden;
+  }
+
+  .capsule-logo-left {
+    background-color: var(--mankind-teal);
+  }
+
+  .capsule-logo-right {
+    background-color: var(--mankind-teal-light);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #006666 0%, #008080 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-accent {
+    background: linear-gradient(135deg, #008080 0%, #66b2b2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .duration-400 {
+    transition-duration: 400ms;
+  }
+
+  /* Mankind Teal Text */
+  .text-mankind-teal {
+    color: var(--mankind-teal);
+  }
+
+  .bg-mankind-teal {
+    background-color: var(--mankind-teal);
+  }
+
+  .border-mankind-teal {
+    border-color: var(--mankind-teal);
+  }
+
+  /* Mankind Red Text (Mapped to Dark Teal) */
+  .text-mankind-red {
+    color: var(--mankind-teal-dark);
+  }
+
+  .bg-mankind-red {
+    background-color: var(--mankind-teal-dark);
+  }
+}
+
+/* Keyframe Animations */
+@keyframes gradient-shift {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes counter-pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+
+  70% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+}
+
+@keyframes capsule-open {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+
+  100% {
+    transform: translateX(-20px) rotate(-15deg);
+  }
+}
+
+/* Animation Utilities */
+.float-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+.pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted) / 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mankind-teal);
+  opacity: 0.3;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  opacity: 0.5;
+}
+
+/* Selection */
+::selection {
+  background-color: rgba(0, 102, 102, 0.2);
+  color: inherit;
+}
