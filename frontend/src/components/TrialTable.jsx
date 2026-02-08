@@ -13,8 +13,8 @@ const StatusBadge = ({ status }) => {
     return (
         <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold ${styles[status] || styles.Completed}`}>
             <span className={`w-1.5 h-1.5 rounded-full mr-2 ${status === 'Recruiting' ? 'bg-emerald-500' :
-                    status === 'Active' ? 'bg-primary animate-pulse' :
-                        status === 'Suspended' ? 'bg-rose-500' : 'bg-slate-400'
+                status === 'Active' ? 'bg-primary animate-pulse' :
+                    status === 'Suspended' ? 'bg-rose-500' : 'bg-slate-400'
                 }`} />
             {status}
         </span>

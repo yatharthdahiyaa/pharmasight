@@ -47,7 +47,12 @@ export const client = new ApiClient(API_BASE_URL);
 // API helper functions
 export const api = {
     // Trials
-    getTrials: () => client.get('/trials/'),
+    getTrials: (pageToken = null) => {
+        const params = pageToken ? { next_page_token: pageToken } : {};
+        // Convert params to query string
+        const queryString = new URLSearchParams(params).toString();
+        return client.get(`/trials/${queryString ? `?${queryString}` : ''}`);
+    },
     getTrial: (id) => client.get(`/trials/${id}`),
 
     // Predictions

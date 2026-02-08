@@ -19,11 +19,19 @@ try:
     if os.path.exists(PRECACHED_PATH):
         with open(PRECACHED_PATH, 'r') as f:
             raw_data = json.load(f)
-        # FIX: Raw data is keyed by "0", "1", etc. - rebuild map by nct_id
-        for key, insight in raw_data.items():
-            nct_id = insight.get('nct_id')
-            if nct_id:
-                _precached_insights_map[nct_id] = insight
+        # Handle both list and dict formats
+        if isinstance(raw_data, list):
+            # New format: list of insights
+            for insight in raw_data:
+                nct_id = insight.get('nct_id')
+                if nct_id:
+                    _precached_insights_map[nct_id] = insight
+        elif isinstance(raw_data, dict):
+            # Old format: dict keyed by index or nct_id
+            for key, insight in raw_data.items():
+                nct_id = insight.get('nct_id') if isinstance(insight, dict) else None
+                if nct_id:
+                    _precached_insights_map[nct_id] = insight
         logger.info(f"Loaded {len(_precached_insights_map)} precached insights, indexed by nct_id")
     else:
         logger.warning(f"Precached insights file not found at {PRECACHED_PATH}")

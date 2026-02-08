@@ -202,7 +202,7 @@ const Layout = ({ children }) => {
                                 whileTap={{ scale: 0.98 }}
                             >
                                 <Link
-                                    to="/about"
+                                    to="/trials"
                                     className="hidden md:inline-flex items-center gap-2 bg-[#006666] hover:bg-[#005555] text-white px-6 py-2.5 rounded-xl font-semibold transition-all shadow-lg shadow-[#006666]/20"
                                 >
                                     Get Started
@@ -265,6 +265,13 @@ const Layout = ({ children }) => {
                                 ))}
                                 <div className="pt-4 flex items-center gap-3 px-4">
                                     <DarkModeToggle />
+                                    <Link
+                                        to="/trials"
+                                        className="flex-1 flex items-center justify-center gap-2 bg-[#006666] text-white px-4 py-2 rounded-xl font-semibold transition-all shadow-lg shadow-[#006666]/20"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                        Get Started
+                                    </Link>
                                 </div>
                             </motion.nav>
                         )}
@@ -273,7 +280,7 @@ const Layout = ({ children }) => {
             </motion.header>
 
             <main id="main-content" className="flex-1" role="main">
-                <ErrorBoundary>
+                <ErrorBoundary resetKey={location.pathname}>
                     {children}
                 </ErrorBoundary>
             </main>
@@ -390,7 +397,7 @@ const Layout = ({ children }) => {
                     <div className="container mx-auto px-6 py-5">
                         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                             <p className="text-sm text-white/50">
-                                © 2024 PharmaSight. All rights reserved.
+                                © 2026 PharmaSight. All rights reserved.
                             </p>
                             <div className="flex items-center gap-6 text-sm text-white/50">
                                 <a href="#" className="hover:text-[#00a0a0] transition-colors">Privacy Policy</a>

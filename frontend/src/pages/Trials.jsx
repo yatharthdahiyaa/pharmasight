@@ -12,6 +12,8 @@ import {
     ArrowRight,
     CheckCircle
 } from 'lucide-react';
+import TrialTable from '../components/TrialTable';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 
 const therapeuticAreas = [
     'Oncology', 'Cardiology', 'Neurology', 'Immunology',
@@ -39,7 +41,7 @@ const fadeInUp = {
 
 const Trials = () => {
     const navigate = useNavigate();
-    const { trials, loading } = useTrials(); // Fetch real data
+    const { trials, loading, hasMore, loadMore, loadingMore } = useTrials(); // Fetch real data with pagination
 
     const videoRef = React.useRef(null);
 
@@ -249,6 +251,60 @@ const Trials = () => {
                             <ArrowRight size={18} />
                         </button>
                     </motion.div>
+                </div>
+            </section>
+            {/* Trials List Section */}
+            <section className="py-16 bg-background" id="trials-list">
+                <div className="container mx-auto px-6">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    >
+                        <div>
+                            <h2 className="text-3xl font-bold text-foreground">Active Clinical Trials</h2>
+                            <p className="text-muted-foreground mt-1">
+                                Real-time data sourced from ClinicalTrials.gov
+                            </p>
+                        </div>
+                    </motion.div>
+
+                    {loading ? (
+                        <div className="space-y-4">
+                            <LoadingSkeleton className="h-16 w-full rounded-xl" />
+                            <LoadingSkeleton className="h-16 w-full rounded-xl" />
+                            <LoadingSkeleton className="h-16 w-full rounded-xl" />
+                        </div>
+                    ) : (
+                        <TrialTable
+                            trials={trials}
+                            onRowClick={(id) => navigate(`/trials/${id}`)}
+                        />
+                    )}
+
+                    {/* Pagination / Load More */}
+                    {!loading && hasMore && (
+                        <div className="mt-8 flex justify-center">
+                            <button
+                                onClick={loadMore}
+                                disabled={loadingMore}
+                                className="px-6 py-3 bg-white border border-input rounded-xl hover:bg-slate-50 transition-colors font-medium text-sm flex items-center gap-2 disabled:opacity-50"
+                            >
+                                {loadingMore ? (
+                                    <>
+                                        <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                                        Loading more...
+                                    </>
+                                ) : (
+                                    <>
+                                        Load More Trials
+                                        <ArrowRight size={16} />
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </section>
         </motion.div>

@@ -58,7 +58,9 @@ export default function TrialDetail() {
         threat_score: trial.threat_score || 0,
         threat_level: trial.threat_level || 'Low',
         confidence: trial.confidence || 0,
-        estimated_approval_date: trial.estimated_approval_date || new Date().toISOString() // Placeholder if not in data
+        estimated_approval_date: trial.estimated_approval_date || new Date().toISOString(), // Placeholder if not in data
+        market_size_billions: trial.raw_data?.market_size_billions ?? trial.market_size_billions ?? 0,
+        raw_data: trial.raw_data || {}
     };
 
     return (
@@ -212,7 +214,10 @@ export default function TrialDetail() {
                                     <div className="pt-4 border-t border-gray-100">
                                         <div className="flex justify-between items-center text-xs text-gray-500 mb-3">
                                             <span>Source: {insight.source || 'AI Model'}</span>
-                                            <span>Confidence: {Math.round((insight.quantitative_backing?.confidence || 0) * 100)}%</span>
+                                            <div className="flex gap-3">
+                                                <span>Score: {insight.threat_score || 0}</span>
+                                                <span>Confidence: {Math.round((insight.quantitative_backing?.confidence || insight.confidence || 0) * 100)}%</span>
+                                            </div>
                                         </div>
                                         <button
                                             onClick={fetchInsight}

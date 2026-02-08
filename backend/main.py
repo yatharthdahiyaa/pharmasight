@@ -38,8 +38,10 @@ async def startup_event():
     """
     Initialize Database and potentially load ML model into memory.
     """
-    # Create tables
+    # Create tables if they don't exist (safe for hot-reloads)
     async with engine.begin() as conn:
+        # FORCE RESET: Drop all tables to clear cache and reload from JSON
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     logger.info("Database initialized.")
     

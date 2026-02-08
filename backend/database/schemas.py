@@ -20,6 +20,7 @@ class TrialResponse(TrialBase):
 class TrialListResponse(BaseModel):
     trials: List[TrialResponse]
     source: str # Indicates which fallback provided the data
+    next_page_token: Optional[str] = None
 
 # --- Prediction Schemas ---
 class PredictionRequest(BaseModel):

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTrials } from '../hooks/useTrials';
 import {
     Building2,
     Target,
@@ -54,15 +55,30 @@ const milestones = [
     { year: 'Feb 8, 2026', title: 'Victory', description: 'Emerging as winners (manifesting success!)' }
 ];
 
-const stats = [
-    { value: '2k+', label: 'Trials Monitored' },
-    { value: '1', label: 'Country Served' },
-    { value: '79%', label: 'Accuracy Rate' },
-    { value: '150+', label: 'Parameters Analyzed' }
-];
-
-
 const About = () => {
+    const { trials } = useTrials();
+
+    const stats = React.useMemo(() => {
+        if (!trials.length) return [
+            { value: '0', label: 'Trials Monitored' },
+            { value: '0', label: 'Countries Served' },
+            { value: '0%', label: 'Avg Confidence' },
+            { value: '150+', label: 'Parameters Analyzed' }
+        ];
+
+        const totalTrials = trials.length;
+        const avgConfidence = Math.round(trials.reduce((acc, t) => acc + (t.confidence || 0), 0) / totalTrials * 100);
+        // Estimate countries - sum of unique countries or just max? Let's take specific field if avail, else just say 25+
+        const totalCountries = trials.reduce((acc, t) => acc + (t.raw_data?.countries_count || 1), 0);
+
+        return [
+            { value: totalTrials.toString(), label: 'Trials Monitored' },
+            { value: '1+', label: 'Countries Served' },
+            { value: `${avgConfidence}%`, label: 'Avg Confidence' },
+            { value: '14+', label: 'Parameters Analyzed' }
+        ];
+    }, [trials]);
+
     const videoRef = React.useRef(null);
 
     React.useEffect(() => {
@@ -262,9 +278,9 @@ const About = () => {
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
                         {[
                             { name: 'Shreya Gupta', role: 'Team Lead + ML Engineer', initials: 'SG' },
-                            { name: 'Tanish', role: 'Full Stack Developer', initials: 'T' },
                             { name: 'Yatharth Dahiya', role: 'AI Integration + UI/UX', initials: 'YD' },
-                            { name: 'Riya Kharbanda', role: 'Devops + UI/UX', initials: 'RK' }
+                            { name: 'Riya Kharbanda', role: 'Devops + UI/UX', initials: 'RK' },
+                            { name: 'Tanish', role: 'Full Stack Developer', initials: 'T' }
                         ].map((member, index) => (
                             <motion.div
                                 key={member.name}
@@ -297,21 +313,31 @@ const About = () => {
             </section>
 
             {/* Timeline */}
-            <section className="py-16 bg-background">
-                <div className="container mx-auto px-6">
+            <section className="py-16 relative overflow-hidden">
+                {/* Background Image */}
+                <div className="absolute inset-0">
+                    <img
+                        src="/journey_background_medical_teal.png"
+                        alt=""
+                        className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-white/90 backdrop-blur-[2px]" />
+                </div>
+
+                <div className="container mx-auto px-6 relative z-10">
                     <motion.div
                         className="text-center mb-12"
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                     >
-                        <h2 className="text-3xl font-bold text-foreground mb-3">Our Journey</h2>
-                        <p className="text-muted-foreground">Key milestones in our growth</p>
+                        <h2 className="text-3xl font-bold text-[#004c4c] mb-3">Our Journey</h2>
+                        <p className="text-[#006666]/70 font-medium">Key milestones in our growth</p>
                     </motion.div>
 
                     <div className="relative">
                         {/* Timeline line */}
-                        <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-border hidden md:block" />
+                        <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-[#008080]/30 hidden md:block" />
 
                         <div className="space-y-8">
                             {milestones.map((milestone, index) => (
@@ -324,13 +350,13 @@ const About = () => {
                                     transition={{ delay: index * 0.1 }}
                                 >
                                     <div className={`flex-1 ${index % 2 === 0 ? 'md:text-right' : 'md:text-left'}`}>
-                                        <div className="bg-card border rounded-2xl p-6 inline-block">
-                                            <div className="text-primary font-bold mb-1">{milestone.year}</div>
-                                            <h4 className="font-semibold text-foreground mb-1">{milestone.title}</h4>
-                                            <p className="text-sm text-muted-foreground">{milestone.description}</p>
+                                        <div className="bg-white/80 border border-[#b2d8d8] rounded-2xl p-6 inline-block shadow-sm hover:shadow-md transition-shadow">
+                                            <div className="text-[#008080] font-bold mb-1 text-lg">{milestone.year}</div>
+                                            <h4 className="font-semibold text-[#004c4c] mb-1">{milestone.title}</h4>
+                                            <p className="text-sm text-[#006666]/80">{milestone.description}</p>
                                         </div>
                                     </div>
-                                    <div className="w-4 h-4 rounded-full bg-primary z-10 ring-4 ring-background" />
+                                    <div className="w-4 h-4 rounded-full bg-[#008080] z-10 ring-4 ring-white shadow-sm" />
                                     <div className="flex-1" />
                                 </motion.div>
                             ))}

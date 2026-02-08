@@ -27,6 +27,7 @@ const staggerContainer = {
 const Dashboard = () => {
     const { trials, loading, error } = useTrials();
     const [filters, setFilters] = useState({ search: '', status: '', phase: '' });
+    const [visibleCount, setVisibleCount] = useState(20);
     const navigate = useNavigate();
 
     const filteredTrials = useMemo(() => {
@@ -38,6 +39,11 @@ const Dashboard = () => {
             return matchesSearch && matchesStatus && matchesPhase;
         });
     }, [trials, filters]);
+
+    // Reset visible count when filters change
+    React.useEffect(() => {
+        setVisibleCount(20);
+    }, [filters]);
 
     const stats = useMemo(() => {
         const total = trials.length;
@@ -201,7 +207,7 @@ const Dashboard = () => {
                         >
                             {[
                                 { value: '2k+', label: 'Trials Monitored' },
-                                { value: '79%', label: 'Risk Detection' },
+                                { value: '87%', label: 'Risk Detection' },
                                 { value: '24/7', label: 'Monitoring' }
                             ].map((stat, index) => (
                                 <React.Fragment key={stat.label}>
@@ -369,7 +375,28 @@ const Dashboard = () => {
                         {loading ? (
                             <LoadingSkeleton className="h-[400px] rounded-2xl" />
                         ) : filteredTrials.length > 0 ? (
-                            <TrialTable trials={filteredTrials} onRowClick={(id) => navigate(`/trials/${id}`)} />
+                            <>
+                                <TrialTable
+                                    trials={filteredTrials.slice(0, visibleCount)}
+                                    onRowClick={(id) => navigate(`/trials/${id}`)}
+                                />
+
+                                {visibleCount < filteredTrials.length && (
+                                    <div className="flex justify-center pt-4">
+                                        <button
+                                            onClick={() => setVisibleCount(prev => prev + 20)}
+                                            className="px-6 py-3 bg-white border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm flex items-center gap-2"
+                                        >
+                                            Load More Trials
+                                            <ChevronDown size={16} />
+                                        </button>
+                                    </div>
+                                )}
+
+                                <div className="text-center text-xs text-muted-foreground mt-2">
+                                    Showing {Math.min(visibleCount, filteredTrials.length)} of {filteredTrials.length} trials
+                                </div>
+                            </>
                         ) : (
                             <EmptyState title="No trials found" description="Adjust your filters or search query." />
                         )}

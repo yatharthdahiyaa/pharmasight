@@ -5,44 +5,34 @@ from sqlalchemy import select
 from backend.database.database import get_db
 from backend.database.models import Trial
 from backend.database.schemas import TrialListResponse, TrialResponse
-from backend.data.fetch_trials import fetch_external_trials
-from backend.data.generate_synthetic import generate_synthetic_trials, load_precached_trials, generate_random_id
+from backend.data.generate_synthetic import load_precached_trials, generate_random_id
 
 router = APIRouter()
 
 @router.get("/", response_model=TrialListResponse)
 async def get_trials(db: AsyncSession = Depends(get_db)):
     """
-    Priority Chain:
-    1. API-first (External) - Skipped/Stubbed usually
-    2. Database (Cached)
-    3. Precached JSON (Primary Source per constraints)
-    4. Synthetic Fallback (Random generation)
+    SIMPLIFIED: Use only precached JSON data.
+    Priority:
+    1. Database (Cached) - Return if data exists
+    2. Precached JSON - Load and save to DB
     """
     
-    # 1. API Check (Optional/Stub)
-    # external_data = await fetch_external_trials()
-    # if external_data: return TrialListResponse(trials=[], source="api")
-    
-    # 2. DB Fallback (Check if data already exists in SQLite)
+    # 1. DB Check (Return cached data if exists)
     result = await db.execute(select(Trial))
     db_trials = result.scalars().all()
     
     if db_trials:
-        return TrialListResponse(trials=db_trials, source="db")
+        return TrialListResponse(trials=db_trials, source="db", next_page_token=None)
     
-    # 3. Precached JSON (Primary Source)
-    # Load from backend/data/precached_trials.json
+    # 2. Precached JSON (Primary Source)
     precached_data = load_precached_trials()
     
     if precached_data:
-        # Convert JSON dicts to ORM objects and save to DB
         created_trials = []
-        # FIX: precached_data could be a dict with numeric keys or a list
         trials_list = list(precached_data.values()) if isinstance(precached_data, dict) else precached_data
         
         for trial_dict in trials_list:
-            # FIX: Use nct_id from JSON, fallback to id, then generate random
             trial_id = trial_dict.get('nct_id') or trial_dict.get('id') or generate_random_id()
             
             new_trial = Trial(
@@ -55,31 +45,13 @@ async def get_trials(db: AsyncSession = Depends(get_db)):
             
         await db.commit()
         
-        # Refresh to return valid response objects
         for t in created_trials:
             await db.refresh(t)
             
-        return TrialListResponse(trials=created_trials, source="precached_json")
+        return TrialListResponse(trials=created_trials, source="precached_json", next_page_token=None)
     
-    # 4. Synthetic Fallback (If JSON file missing or empty)
-    print("Precached data not found. Generating synthetic trials...")
-    synthetic_trials = generate_synthetic_trials(count=50)
-    
-    created_trials = []
-    for trial_dict in synthetic_trials:
-        new_trial = Trial(
-            id=trial_dict['id'],
-            source='synthetic_fallback',
-            raw_data=trial_dict
-        )
-        db.add(new_trial)
-        created_trials.append(new_trial)
-        
-    await db.commit()
-    for t in created_trials:
-        await db.refresh(t)
-        
-    return TrialListResponse(trials=created_trials, source="synthetic_fallback")
+    # No data available
+    raise HTTPException(status_code=500, detail="No precached trial data found")
 
 @router.get("/{trial_id}", response_model=TrialResponse)
 async def get_trial(trial_id: str, db: AsyncSession = Depends(get_db)):

@@ -1,7 +1,13 @@
 import React from 'react';
 import { ShieldAlert, ShieldCheck, Shield } from 'lucide-react';
 
-const ThreatScoreCard = ({ score, level }) => {
+const ThreatScoreCard = ({ trial, score: propScore, level: propLevel, confidence: propConfidence }) => {
+    // Support both: passing trial object OR individual props
+    const score = propScore ?? trial?.threat_score ?? 0;
+    const level = propLevel ?? trial?.threat_level ?? 'Medium';
+    const confidence = propConfidence ?? trial?.confidence ?? 0.85;
+    const marketSize = trial?.raw_data?.market_size_billions ?? trial?.market_size_billions ?? 0;
+
     const getStyles = (s) => {
         if (s >= 80) return {
             ring: 'ring-rose-500/30',
@@ -33,9 +39,12 @@ const ThreatScoreCard = ({ score, level }) => {
     const Icon = getIcon(score);
 
     // Calculate percentage for the ring
-    const percentage = Math.min(score, 100);
+    const percentage = Math.min(score || 0, 100);
     const circumference = 2 * Math.PI * 58;
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+    // Format confidence as percentage
+    const confidencePercent = Math.round((confidence || 0) * 100);
 
     return (
         <div className="p-6 rounded-2xl border bg-card text-card-foreground shadow-sm">
@@ -81,13 +90,37 @@ const ThreatScoreCard = ({ score, level }) => {
 
                     {/* Center content */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className={`text-4xl font-bold ${styles.text}`}>{score}</span>
+                        <span className={`text-4xl font-bold ${styles.text}`}>{score || 0}</span>
                         <span className="text-xs uppercase tracking-wider font-semibold text-muted-foreground mt-1">
                             {level}
                         </span>
                     </div>
                 </div>
             </div>
+
+            {/* Confidence display */}
+            <div className="mt-4 pt-4 border-t border-gray-100">
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-500">Confidence</span>
+                    <span className="font-semibold text-gray-900">{confidencePercent}%</span>
+                </div>
+                <div className="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div
+                        className="h-full bg-gradient-to-r from-pharma-500 to-pharma-600 rounded-full transition-all duration-700"
+                        style={{ width: `${confidencePercent}%` }}
+                    />
+                </div>
+            </div>
+
+            {/* Market Cap display */}
+            {marketSize > 0 && (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-500">Market Size</span>
+                        <span className="font-bold text-lg text-[#006666]">${marketSize.toFixed(1)}B</span>
+                    </div>
+                </div>
+            )}
 
             <p className="text-xs text-muted-foreground text-center mt-4">
                 Based on AI analysis of trial data
